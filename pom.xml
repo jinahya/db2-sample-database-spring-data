@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.jinahya</groupId>
+    <artifactId>jakarta-persistence-applied-data-parent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <relativePath />
+  </parent>
+
+  <!--
+    Spring Data JPA over the Jakarta Persistence mappings of db2-sample-database-persistence, modelled on the sibling
+    postgresql-demodb-spring-data: upstream publishes mapped superclasses and converters, not entities, so the
+    entities are to be this project's own, in src/main, extending those superclasses. A scaffold so far: the build,
+    with no entity or repository yet.
+    -->
+  <groupId>io.github.jinahya</groupId>
+  <artifactId>db2-sample-database-spring-data</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <name>${project.artifactId}</name>
+  <description>Spring Data for the IBM Db2 SAMPLE database</description>
+  <url>https://github.com/jinahya/${project.artifactId}</url>
+  <inceptionYear>2026</inceptionYear>
+
+  <scm>
+    <connection>scm:git:git@github.com:jinahya/${project.artifactId}.git</connection>
+    <developerConnection>scm:git:git@github.com:jinahya/${project.artifactId}.git</developerConnection>
+    <url>https://github.com/jinahya/${project.artifactId}</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <properties>
+    <!--
+      As upstream (db2-sample-database-persistence): main sources at release 17, tests at 25. 17 is upstream's floor,
+      and Boot 4's baseline, so a consumer on 17 can use this jar as it can upstream's.
+      -->
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.testSource>25</maven.compiler.testSource>
+    <maven.compiler.testTarget>${maven.compiler.testSource}</maven.compiler.testTarget>
+    <maven.compiler.testRelease>${maven.compiler.testSource}</maven.compiler.testRelease>
+    <!-- Local SNAPSHOT only: `./mvnw -DskipTests install` the sibling checkout to pick up a change there. -->
+    <version.db2-sample-database-persistence>0.0.1-SNAPSHOT</version.db2-sample-database-persistence>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!--
+        Every Spring, Boot and Hibernate version comes from here, and so does every other artifact Boot manages (JUnit,
+        Mockito, AssertJ, Logback, Lombok, the JDBC drivers): dependencies on them carry no <version>, and nothing pins
+        them over Boot. A direct entry below is only for an artifact Boot does not manage.
+        -->
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${version.org.springframework.boot}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- The upstream jar: the mapped superclasses, their static metamodel, and the converters. -->
+      <dependency>
+        <groupId>io.github.jinahya</groupId>
+        <artifactId>db2-sample-database-persistence</artifactId>
+        <version>${version.db2-sample-database-persistence}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- main ======================================================================================= -->
+    <dependency>
+      <groupId>io.github.jinahya</groupId>
+      <artifactId>db2-sample-database-persistence</artifactId>
+    </dependency>
+    <!--
+      The plain artifacts, not spring-boot-starter-data-jpa: the repositories need Spring Data JPA, not Boot, so the
+      published pom names no starter. Provided; a consumer brings its own Spring Data JPA and JPA provider.
+      -->
+    <dependency>
+      <groupId>org.springframework.data</groupId>
+      <artifactId>spring-data-jpa</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.persistence</groupId>
+      <artifactId>jakarta.persistence-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.validation</groupId>
+      <artifactId>jakarta.validation-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- test starters ============================================================================== -->
+    <!-- @DataJpaTest, @AutoConfigureTestDatabase, TestEntityManager -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Hibernate Validator, and Boot's method validation, which enforces the repositories' constraints. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!--
+      test runtime ===============================================================================
+      The driver for the SAMPLE database upstream brings up (compose.yaml there; localhost:50000/SAMPLE), and the
+      embedded database the @DataJpaTest slices run on. Test scope, so consumers get neither.
+      -->
+    <dependency>
+      <groupId>com.ibm.db2</groupId>
+      <artifactId>jcc</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!--
+        Lombok, and hibernate-processor, which is to generate the static metamodel of the entities of the main sources,
+        each extending upstream's Mapped<Table>_. Each <path> takes its version from dependencyManagement: both from
+        Boot's BOM, the processor in step with the Hibernate the BOM brings.
+        -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </path>
+            <path>
+              <groupId>org.hibernate.orm</groupId>
+              <artifactId>hibernate-processor</artifactId>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+      <!-- Dependency convergence is a build defect, not a warning, as upstream treats it. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-dependency-convergence</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <dependencyConvergence/>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
