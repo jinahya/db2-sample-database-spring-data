@@ -15,9 +15,9 @@ repository per entity.
 Upstream and the parent are local SNAPSHOTs; install them first:
 
 ```shell
-(cd ../../jakarta-persistence-applied-data-parent && ./mvnw install)
+(cd ../jakarta-persistence-applied-data-parent && ./mvnw install)
 (cd ../../db2-sample-database-persistence && ./mvnw -DskipTests install)
-../../jakarta-persistence-applied-data-parent/mvnw verify
+../jakarta-persistence-applied-data-parent/mvnw verify
 ```
 
 Main sources compile at release 17, as upstream's; tests at 25. The build needs Java 25.
