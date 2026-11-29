@@ -5,19 +5,19 @@ Spring Data JPA over the Jakarta Persistence mappings of
 `SAMPLE` database.
 
 A scaffold so far: the build, on Spring Boot through
-[`jakarta-persistence-applied-data-parent`](https://github.com/jinahya/jakarta-persistence-applied-data-parent), with
+[`jakarta-persistence-applied-book-data-projects`](https://github.com/jinahya/jakarta-persistence-applied-book-data-projects), with
 no entity or repository yet. As in the sibling `postgresql-demodb-spring-data`, upstream publishes mapped superclasses
 and converters, not entities, so the entities are to be this project's own, extending those superclasses, with one
 repository per entity.
 
 ## Building
 
-Upstream and the parent are local SNAPSHOTs; install them first:
+The parent is `../pom.xml`, the `pom.xml` of `jakarta-persistence-applied-book-data-projects`. Upstream is a local
+SNAPSHOT, of `jakarta-persistence-applied-book-projects`; install it first:
 
 ```shell
-(cd ../jakarta-persistence-applied-data-parent && ./mvnw install)
-(cd ../../db2-sample-database-persistence && ./mvnw -DskipTests install)
-../jakarta-persistence-applied-data-parent/mvnw verify
+(cd <jakarta-persistence-applied-book-projects>/db2-sample-database-persistence && ./mvnw -DskipTests install)
+../mvnw verify
 ```
 
 Main sources compile at release 17, as upstream's; tests at 25. The build needs Java 25.
